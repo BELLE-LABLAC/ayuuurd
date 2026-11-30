@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Ayuuurd — Keuangan Kafe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f2ee; --surface:#ffffff; --surface-2:#faf7f2; --ink:#211713; --muted:#6f6259;
+    --line:#e3d9cf; --brand:#8a2d0e; --brand-strong:#6f2106; --brand-soft:#fdeee3;
+    --green:#166534; --green-soft:#dcfce7; --red:#991b1b; --red-soft:#fee2e2;
+    --amber:#92400e; --amber-soft:#fef3c7; --teal:#0f766e;
+    --shadow:0 10px 30px rgba(33,23,19,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#161110; --surface:#221b18; --surface-2:#2a211d; --ink:#f7efe7; --muted:#c9b8aa;
+      --line:#3d2f27; --brand:#fb923c; --brand-strong:#fdba74; --brand-soft:#3a2415;
+      --green:#4ade80; --green-soft:#14301f; --red:#f87171; --red-soft:#3a1a1a;
+      --amber:#fbbf24; --amber-soft:#33270e; --teal:#2dd4bf;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.55}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px}
+  a{color:var(--brand);font-weight:700}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  /* Hero */
+  .hero{padding:28px 0 8px}
+  .hero h1{font-size:clamp(30px,6vw,52px);line-height:1.05;margin:0 0 10px;letter-spacing:-.03em;font-weight:800}
+  .hero h1 span{color:var(--brand)}
+  .hero p{margin:0;color:var(--muted);font-size:clamp(15px,2.4vw,18px);max-width:720px}
+  .hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .tag{font-size:12.5px;font-weight:700;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+  /* Controls bar */
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);margin:20px 0}
+  .bar .field{flex:1 1 170px}
+  label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.02em;margin-bottom:6px;color:var(--muted);text-transform:uppercase}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:transparent}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:14.5px;padding:10px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+  .btn:hover{border-color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  @media (prefers-color-scheme: dark){.btn.primary{color:#1c0f08}}
+  .btn.primary:hover{background:var(--brand-strong)}
+  .btn.danger{color:var(--red)}
+  .btn.small{min-height:38px;padding:6px 12px;font-size:13.5px;border-radius:10px}
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:6px 0 20px}
+  @media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+  .stat .k{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .stat .v{font-size:clamp(19px,3.4vw,26px);font-weight:800;margin-top:6px;letter-spacing:-.01em}
+  .stat .s{font-size:13px;color:var(--muted);margin-top:2px}
+  .stat.income .v{color:var(--green)} .stat.expense .v{color:var(--red)} .stat.net .v{color:var(--brand)}
+  /* Sections */
+  section.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 16px;box-shadow:var(--shadow);margin:0 0 20px}
+  @media(min-width:760px){section.card{padding:24px}}
+  section.card h2{margin:0 0 4px;font-size:21px;letter-spacing:-.01em}
+  section.card .desc{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+  .grid2{display:grid;gap:16px}
+  @media(min-width:860px){.grid2{grid-template-columns:1fr 1fr}}
+  /* Form */
+  .form-grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+  .form-grid .full{grid-column:1/-1}
+  @media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;border-radius:10px}
+  .seg button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  @media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{color:#1c0f08}}
+  .form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .note{font-size:13.5px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin-top:14px}
+  /* Tables */
+  .table-wrap{overflow:visible}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+  td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  td.num,th.num{text-align:right;font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.total td{font-weight:800;border-top:2px solid var(--line);border-bottom:none;background:var(--surface-2)}
+  .pos{color:var(--green);font-weight:700}.neg{color:var(--red);font-weight:700}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .pill.in{background:var(--green-soft);color:var(--green)} .pill.out{background:var(--red-soft);color:var(--red)}
+  .row-actions{display:flex;gap:6px;justify-content:flex-end}
+  .empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;background:var(--surface-2)}
+  .empty strong{color:var(--ink);display:block;font-size:16px;margin-bottom:4px}
+  @media(max-width:680px){
+    table,thead,tbody,tr,td{display:block;width:100%}
+    thead{display:none}
+    tr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:var(--surface)}
+    tr.total{background:var(--surface-2)}
+    td{border-bottom:none;padding:5px 0;display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+    td::before{content:attr(data-label);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);flex:0 0 auto}
+    td.num{text-align:right;white-space:normal}
+    td.plain::before{content:""}
+    .row-actions{justify-content:flex-start}
+  }
+  /* Chart */
+  .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px;font-weight:600;margin-bottom:8px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .chart-box{width:100%}
+  .chart-box svg{width:100%;height:auto;display:block}
+  /* Insights */
+  .insights{display:grid;gap:10px}
+  .insight{display:flex;gap:12px;padding:13px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:14.5px}
+  .insight .dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;margin-top:7px}
+  /* Prompt */
+  pre.prompt{white-space:pre-wrap;word-break:break-word;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:16px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.8px;line-height:1.6;max-height:430px;overflow:auto;margin:0}
+  .actions-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  /* Steps */
+  ol.steps{margin:0;padding-left:20px;display:grid;gap:10px;font-size:15px}
+  ol.steps li::marker{font-weight:800;color:var(--brand)}
+  code{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:"IBM Plex Mono",monospace;font-size:.92em}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:700;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{color:var(--muted);font-size:13.5px;text-align:center;padding:8px 0 0}
+  .hidden{display:none!important}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Keuangan Kafe <span>Ayuuurd</span></h1>
+    <p>Catat pemasukan &amp; pengeluaran harian, lalu rekap bulanan, laba, dan kas terhitung otomatis. Tinggal isi angka — tabelnya yang bekerja.</p>
+    <div class="hero-tags">
+      <span class="tag">📅 Update harian</span>
+      <span class="tag">🗓️ Rekap bulanan otomatis</span>
+      <span class="tag">📥 Ekspor CSV / cadangan JSON</span>
+      <span class="tag">🤖 Prompt AI versi update berkala</span>
+    </div>
+  </header>
+
+  <!-- Kontrol periode -->
+  <div class="bar" aria-label="Kontrol periode">
+    <div class="field">
+      <label for="monthInput">Bulan yang ditampilkan</label>
+      <input type="month" id="monthInput">
+    </div>
+    <div class="field">
+      <label for="kasAwalInput">Kas awal bulan (Rp)</label>
+      <input type="number" id="kasAwalInput" inputmode="numeric" min="0" step="1000" value="0">
+    </div>
+    <div class="field" style="flex:0 1 auto">
+      <label aria-hidden="true">&nbsp;</label>
+      <button class="btn" id="sampleBtn" type="button">Lihat contoh 3 hari</button>
+    </div>
+  </div>
+
+  <!-- Ringkasan -->
+  <div class="stats" aria-label="Ringkasan bulan ini">
+    <div class="stat income"><div class="k">Total Pemasukan</div><div class="v mono" id="stIncome">Rp 0</div><div class="s" id="stIncomeSub">—</div></div>
+    <div class="stat expense"><div class="k">Total Pengeluaran</div><div class="v mono" id="stExpense">Rp 0</div><div class="s" id="stExpenseSub">—</div></div>
+    <div class="stat net"><div class="k">Laba Bersih</div><div class="v mono" id="stNet">Rp 0</div><div class="s" id="stMargin">Margin —</div></div>
+    <div class="stat"><div class="k">Kas Akhir Bulan</div><div class="v mono" id="stCash">Rp 0</div><div class="s" id="stDays">0 hari tercatat</div></div>
+  </div>
+
+  <!-- Grafik -->
+  <section class="card" aria-labelledby="hChart">
+    <h2 id="hChart">Grafik Harian — Pemasukan vs Pengeluaran</h2>
+    <p class="desc">Batang hijau = pemasukan, batang merah = pengeluaran, per hari pada bulan yang dipilih. Skala mulai dari Rp 0.</p>
+    <div class="legend"><span><i style="background:var(--green)"></i>Pemasukan</span><span><i style="background:var(--red)"></i>Pengeluaran</span></div>
+    <div class="chart-box" id="chartBox"></div>
+  </section>
+
+  <!-- Form -->
+  <section class="card" aria-labelledby="hForm">
+    <h2 id="hForm">Tambah / Update Transaksi</h2>
+    <p class="desc">Pakai form ini setiap hari — atau kapan pun ada uang masuk/keluar. Untuk mengubah data lama, klik <strong>Edit</strong> pada barisnya di tabel detail.</p>
+    <form id="txForm">
+      <div class="form-grid">
+        <div>
+          <label for="fDate">Tanggal</label>
+          <input type="date" id="fDate" required>
+        </div>
+        <div>
+          <label>Jenis</label>
+          <div class="seg" role="group" aria-label="Jenis transaksi">
+            <button type="button" id="segIn" aria-pressed="true">＋ Pemasukan</button>
+            <button type="button" id="segOut" aria-pressed="false">− Pengeluaran</button>
+          </div>
+        </div>
+        <div>
+          <label for="fCategory">Kategori</label>
+          <select id="fCategory"></select>
+        </div>
+        <div>
+          <label for="fMethod">Metode / Kanal</label>
+          <select id="fMethod">
+            <option>Tunai</option><option>QRIS</option><option>Transfer</option>
+            <option>GoFood</option><option>GrabFood</option><option>ShopeeFood</option><option>Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label for="fAmount">Jumlah (Rp)</label>
+          <input type="number" id="fAmount" inputmode="numeric" min="1" step="1" placeholder="contoh: 250000" required>
+        </div>
+        <div>
+          <label for="fNote">Keterangan</label>
+          <input type="text" id="fNote" placeholder="contoh: Penjualan dine-in siang" maxlength="80">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn primary" type="submit" id="submitBtn">Simpan transaksi</button>
+        <button class="btn hidden" type="button" id="cancelEditBtn">Batal edit</button>
+      </div>
+    </form>
+    <div class="note">💡 <strong>Cara update berkala:</strong> data di halaman ini aktif selama halaman terbuka. Agar tidak hilang, klik <strong>Ekspor CSV</strong> atau <strong>Unduh cadangan (JSON)</strong> di bagian Detail Transaksi setiap selesai input — lalu <strong>Impor</strong> file itu saat membuka halaman ini lagi. File cadangan itulah “buku kas” permanenmu.</div>
+  </section>
+
+  <!-- Laporan harian -->
+  <section class="card" aria-labelledby="hDaily">
+    <h2 id="hDaily">Tabel Laporan Harian</h2>
+    <p class="desc">Satu baris per hari: pemasukan, pengeluaran, HPP (bahan baku), laba bersih hari itu, dan saldo kas berjalan.</p>
+    <div class="table-wrap" id="dailyWrap"></div>
+  </section>
+
+  <div class="grid2">
+    <!-- Rekap bulanan -->
+    <section class="card" aria-labelledby="hMonthly">
+      <h2 id="hMonthly">Rekapitulasi Bulanan</h2>
+      <p class="desc">Ringkasan satu bulan penuh, dihitung dari laporan harian di atas.</p>
+      <div class="table-wrap" id="monthlyWrap"></div>
+    </section>
+
+    <!-- Per kategori -->
+    <section class="card" aria-labelledby="hCat">
+      <h2 id="hCat">Rekap per Kategori</h2>
+      <p class="desc">Ke mana uang pergi dan dari mana uang datang, bulan ini.</p>
+      <div class="table-wrap" id="catWrap"></div>
+    </section>
+  </div>
+
+  <!-- Analisis -->
+  <section class="card" aria-labelledby="hInsight">
+    <h2 id="hInsight">Analisis Otomatis</h2>
+    <p class="desc">Kesimpulan singkat dari angka bulan ini — diperbarui setiap kali data berubah.</p>
+    <div class="insights" id="insights"></div>
+  </section>
+
+  <!-- Detail transaksi -->
+  <section class="card" aria-labelledby="hDetail">
+    <h2 id="hDetail">Detail Transaksi</h2>
+    <p class="desc">Semua catatan pada bulan yang dipilih. Di sinilah tempat mengoreksi angka yang salah.</p>
+    <div class="bar" style="box-shadow:none;margin:0 0 14px;padding:0;border:none;background:transparent">
+      <div class="field">
+        <label for="searchInput">Cari keterangan / kategori</label>
+        <input type="search" id="searchInput" placeholder="contoh: susu, gaji, dine-in…">
+      </div>
+      <div class="field">
+        <label for="typeFilter">Tampilkan</label>
+        <select id="typeFilter"><option value="all">Semua</option><option value="in">Pemasukan saja</option><option value="out">Pengeluaran saja</option></select>
+      </div>
+    </div>
+    <div class="table-wrap" id="detailWrap"></div>
+    <div class="actions-row">
+      <button class="btn" id="csvBtn" type="button">⬇️ Ekspor CSV</button>
+      <button class="btn" id="jsonBtn" type="button">⬇️ Unduh cadangan (JSON)</button>
+      <label class="btn" for="importFile" style="text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer">⬆️ Impor CSV / JSON</label>
+      <input class="hidden" type="file" id="importFile" accept=".csv,.json,text/csv,application/json">
+      <button class="btn danger" id="clearBtn" type="button">Hapus semua data bulan ini</button>
+    </div>
+  </section>
+
+  <!-- Prompt -->
+  <section class="card" aria-labelledby="hPrompt">
+    <h2 id="hPrompt">Prompt AI — Versi Update Berkala</h2>
+    <p class="desc">Prompt lama sudah diedit: sekarang mendukung update harian, mingguan, dan bulanan tanpa mengulang dari nol. Salin, lalu pakai bersama data yang kamu ekspor dari halaman ini.</p>
+    <pre class="prompt" id="promptText"></pre>
+    <div class="actions-row">
+      <button class="btn primary" id="copyPromptBtn" type="button">📋 Salin prompt</button>
+      <button class="btn" id="dlPromptBtn" type="button">⬇️ Unduh prompt (.txt)</button>
+    </div>
+  </section>
+
+  <!-- GitHub -->
+  <section class="card" aria-labelledby="hGithub">
+    <h2 id="hGithub">Hosting di GitHub Pages — atas nama Ayuuurd</h2>
+    <p class="desc">Halaman ini satu file <code>index.html</code> dan siap di-hosting gratis. Alamat akhirnya nanti: <code>&lt;nama-pengguna&gt;.github.io/ayuuurd/</code></p>
+    <ol class="steps">
+      <li>Di github.com, buat repositori baru bernama <code>ayuuurd</code> dan setel <strong>Public</strong>.</li>
+      <li>Unggah file <code>index.html</code> halaman ini ke repositori itu (tombol <em>Add file → Upload files</em>), lalu <em>Commit</em>.</li>
+      <li>Buka <strong>Settings → Pages</strong>, pilih sumber <strong>Deploy from a branch</strong>, branch <code>main</code>, folder <code>/ (root)</code>, lalu <em>Save</em>.</li>
+      <li>Tunggu 1–2 menit — website Ayuuurd aktif di <code>&lt;nama-pengguna&gt;.github.io/ayuuurd/</code> dengan HTTPS otomatis dan tanpa iklan.</li>
+      <li>Untuk memperbarui website, cukup ganti file <code>index.html</code>-nya; data keuangan tetap kamu simpan lewat file ekspor/cadangan dari halaman ini.</li>
+    </ol>
+  </section>
+
+  <footer>Ayuuurd — Keuangan Kafe • Pemasukan − Pengeluaran = Laba Bersih • HPP dipisah dari biaya operasional, selalu.</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var IN_CATS = ["Dine-in","Takeaway","Online","Lainnya"];
+  var OUT_CATS = ["Bahan Baku (HPP)","Gaji","Operasional","Sewa / Cicilan","Peralatan","Promosi","Lainnya"];
+
+  var entries = []; // {id, date, type:'in'|'out', category, method, amount, note}
+  var editingId = null;
+  var formType = "in";
+  var nextId = 1;
+
+  function fmt(n){
+    var sign = n < 0 ? "-Rp " : "Rp ";
+    return sign + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+  function fmtShort(n){
+    if (Math.abs(n) >= 1000000) return "Rp " + (n/1000000).toFixed(1).replace(".", ",").replace(",0","") + " jt";
+    if (Math.abs(n) >= 1000) return "Rp " + Math.round(n/1000) + " rb";
+    return fmt(n);
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+  function monthOf(dateStr){ return dateStr.slice(0,7); }
+  function selectedMonth(){ return $("monthInput").value; }
+  function kasAwal(){ return parseFloat($("kasAwalInput").value) || 0; }
+  function monthEntries(){
+    var m = selectedMonth();
+    return entries.filter(function(e){ return monthOf(e.date) === m; })
+      .slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id; });
+  }
+  function dayName(dateStr){
+    var d = new Date(dateStr + "T00:00:00");
+    return d.toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"short", year:"numeric" });
+  }
+
+  /* ---------- Aggregations ---------- */
+  function dailyAgg(){
+    var map = {}, order = [];
+    monthEntries().forEach(function(e){
+      if (!map[e.date]) { map[e.date] = { date:e.date, income:0, expense:0, hpp:0 }; order.push(e.date); }
+      if (e.type === "in") map[e.date].income += e.amount;
+      else { map[e.date].expense += e.amount; if (e.category === "Bahan Baku (HPP)") map[e.date].hpp += e.amount; }
+    });
+    order.sort();
+    var run = kasAwal();
+    return order.map(function(d){
+      var r = map[d]; r.net = r.income - r.expense; run += r.net; r.cash = run; return r;
+    });
+  }
+  function totals(){
+    var list = monthEntries(), inc = 0, exp = 0, hpp = 0;
+    list.forEach(function(e){
+      if (e.type === "in") inc += e.amount;
+      else { exp += e.amount; if (e.category === "Bahan Baku (HPP)") hpp += e.amount; }
+    });
+    return { income:inc, expense:exp, hpp:hpp, net:inc - exp, gross:inc - hpp, count:list.length };
+  }
+
+  /* ---------- Render: stats ---------- */
+  function renderStats(){
+    var t = totals(), days = dailyAgg();
+    $("stIncome").textContent = fmt(t.income);
+    $("stExpense").textContent = fmt(t.expense);
+    $("stNet").textContent = fmt(t.net);
+    $("stCash").textContent = fmt(kasAwal() + t.net);
+    $("stMargin").textContent = t.income > 0 ? "Margin laba bersih " + (t.net / t.income * 100).toFixed(1).replace(".", ",") + "%" : "Margin —";
+    $("stIncomeSub").textContent = days.length ? "Rata-rata " + fmt(t.income / days.length) + " / hari buka" : "Belum ada data bulan ini";
+    $("stExpenseSub").textContent = t.income > 0 ? (t.expense / t.income * 100).toFixed(1).replace(".", ",") + "% dari pemasukan" : "—";
+    $("stDays").textContent = days.length + " hari tercatat • " + t.count + " transaksi";
+  }
+
+  /* ---------- Render: chart (hand-authored SVG, baseline 0) ---------- */
+  function niceMax(v){
+    if (v <= 0) return 100000;
+    var pow = Math.pow(10, Math.floor(Math.log10(v)));
+    var n = v / pow;
+    var nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+    return nice * pow;
+  }
+  function renderChart(){
+    var box = $("chartBox"), days = dailyAgg();
+    if (!days.length){
+      box.innerHTML = '<div class="empty"><strong>Belum ada data untuk digambar</strong>Tambahkan transaksi pertama, atau klik “Lihat contoh 3 hari”.</div>';
+      return;
+    }
+    var W = 820, H = 330, padL = 74, padR = 10, padT = 14, padB = 34;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var maxV = 0;
+    days.forEach(function(d){ maxV = Math.max(maxV, d.income, d.expense); });
+    var top = niceMax(maxV), ticks = 4, s = "";
+    s += '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Grafik batang pemasukan dan pengeluaran harian">';
+    for (var i = 0; i <= ticks; i++){
+      var val = top * i / ticks, y = padT + plotH - (plotH * i / ticks);
+      s += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>';
+      s += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">' + fmtShort(val) + '</text>';
+    }
+    var slot = plotW / days.length, bw = Math.max(3, Math.min(16, slot * 0.32));
+    days.forEach(function(d, idx){
+      var cx = padL + slot * idx + slot / 2;
+      var hi = plotH * d.income / top, he = plotH * d.expense / top;
+      var base = padT + plotH;
+      s += '<rect x="' + (cx - bw - 1) + '" y="' + (base - hi) + '" width="' + bw + '" height="' + hi + '" rx="2" fill="var(--green)"><title>' + esc(dayName(d.date)) + ' — Pemasukan ' + fmt(d.income) + '</title></rect>';
+      s += '<rect x="' + (cx + 1) + '" y="' + (base - he) + '" width="' + bw + '" height="' + he + '" rx="2" fill="var(--red)"><title>' + esc(dayName(d.date)) + ' — Pengeluaran ' + fmt(d.expense) + '</title></rect>';
+      if (days.length <= 16 || idx % Math.ceil(days.length / 16) === 0){
+        s += '<text x="' + cx + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + d.date.slice(8) + '/' + d.date.slice(5,7) + '</text>';
+      }
+    });
+    s += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="var(--muted)" stroke-width="1.5"/>';
+    s += '</svg>';
+    box.innerHTML = s;
+  }
+
+  /* ---------- Render: daily table ---------- */
+  function renderDaily(){
+    var days = dailyAgg(), wrap = $("dailyWrap");
+    if (!days.length){
+      wrap.innerHTML = '<div class="empty"><strong>Belum ada laporan harian</strong>Baris di sini muncul otomatis dari transaksi yang kamu simpan.</div>';
+      return;
+    }
+    var t = totals(), html = '<table><thead><tr><th>Tanggal</th><th class="num">Pemasukan</th><th class="num">Pengeluaran</th><th class="num">HPP</th><th class="num">Laba Bersih</th><th class="num">Kas Akhir</th></tr></thead><tbody>';
+    days.forEach(function(d){
+      html += '<tr><td data-label="Tanggal">' + esc(dayName(d.date)) + '</td>' +
+        '<td class="num" data-label="Pemasukan">' + fmt(d.income) + '</td>' +
+        '<td class="num" data-label="Pengeluaran">' + fmt(d.expense) + '</td>' +
+        '<td class="num" data-label="HPP">' + fmt(d.hpp) + '</td>' +
+        '<td class="num ' + (d.net >= 0 ? "pos" : "neg") + '" data-label="Laba Bersih">' + fmt(d.net) + '</td>' +
+        '<td class="num" data-label="Kas Akhir">' + fmt(d.cash) + '</td></tr>';
+    });
+    html += '<tr class="total"><td data-label="Total">TOTAL BULAN INI</td>' +
+      '<td class="num" data-label="Pemasukan">' + fmt(t.income) + '</td>' +
+      '<td class="num" data-label="Pengeluaran">' + fmt(t.expense) + '</td>' +
+      '<td class="num" data-label="HPP">' + fmt(t.hpp) + '</td>' +
+      '<td class="num" data-label="Laba Bersih">' + fmt(t.net) + '</td>' +
+      '<td class="num" data-label="Kas Akhir">' + fmt(kasAwal() + t.net) + '</td></tr>';
+    wrap.innerHTML = html + '</tbody></table>';
+  }
+
+  /* ---------- Render: monthly + category ---------- */
+  function renderMonthly(){
+    var t = totals(), days = dailyAgg(), wrap = $("monthlyWrap");
+    if (!days.length){
+      wrap.innerHTML = '<div class="empty"><strong>Rekap menunggu data</strong>Isi laporan harian dulu — rekap bulanan terisi sendiri.</div>';
+      $("catWrap").innerHTML = '<div class="empty"><strong>Belum ada kategori tercatat</strong>—</div>';
+      return;
+    }
+    var best = days[0], worst = days[0];
+    days.forEach(function(d){ if (d.income > best.income) best = d; if (d.income < worst.income) worst = d; });
+    var rows = [
+      ["Total Pemasukan", fmt(t.income)], ["Total HPP (Bahan Baku)", fmt(t.hpp)],
+      ["Laba Kotor (Pemasukan − HPP)", fmt(t.gross)], ["Total Pengeluaran", fmt(t.expense)],
+      ["Laba Bersih", fmt(t.net)],
+      ["Margin Laba Bersih", t.income ? (t.net / t.income * 100).toFixed(1).replace(".", ",") + "%" : "—"],
+      ["Rata-rata Pemasukan / Hari Buka", fmt(t.income / days.length)],
+      ["Hari Terbaik", dayName(best.date) + " — " + fmt(best.income)],
+      ["Hari Terburuk", dayName(worst.date) + " — " + fmt(worst.income)],
+      ["Kas Awal Bulan", fmt(kasAwal())], ["Kas Akhir Bulan", fmt(kasAwal() + t.net)]
+    ];
+    var html = '<table><tbody>';
+    rows.forEach(function(r, i){
+      html += '<tr' + (r[0] === "Laba Bersih" ? ' class="total"' : "") + '><td data-label="Keterangan">' + esc(r[0]) + '</td><td class="num" data-label="Jumlah">' + esc(r[1]) + '</td></tr>';
+    });
+    $("monthlyWrap").innerHTML = html + '</tbody></table>';
+
+    var catMap = {};
+    monthEntries().forEach(function(e){
+      var key = e.type + "|" + e.category;
+      if (!catMap[key]) catMap[key] = { type:e.type, category:e.category, total:0, n:0 };
+      catMap[key].total += e.amount; catMap[key].n++;
+    });
+    var cats = Object.keys(catMap).map(function(k){ return catMap[k]; })
+      .sort(function(a,b){ return b.total - a.total; });
+    var ch = '<table><thead><tr><th>Kategori</th><th class="num">Total</th><th class="num">% Acuan</th></tr></thead><tbody>';
+    cats.forEach(function(c){
+      var base = c.type === "in" ? t.income : t.expense;
+      var pct = base ? (c.total / base * 100).toFixed(1).replace(".", ",") + "%" : "—";
+      ch += '<tr><td data-label="Kategori"><span class="pill ' + (c.type === "in" ? "in" : "out") + '">' + (c.type === "in" ? "Masuk" : "Keluar") + '</span> ' + esc(c.category) + ' <span style="color:var(--muted)">(' + c.n + '×)</span></td>' +
+        '<td class="num" data-label="Total">' + fmt(c.total) + '</td><td class="num" data-label="% Acuan">' + pct + '</td></tr>';
+    });
+    ch += '</tbody></table><p class="desc" style="margin:12px 0 0">% Acuan: untuk pemasukan, persen dari total pemasukan; untuk pengeluaran, persen dari total pengeluaran.</p>';
+    $("catWrap").innerHTML = ch;
+  }
+
+  /* ---------- Render: insights ---------- */
+  function renderInsights(){
+    var box = $("insights"), t = totals(), days = dailyAgg();
+    if (!days.length){
+      box.innerHTML = '<div class="insight"><span class="dot" style="background:var(--amber)"></span><span>Belum ada data bulan ini. Tambahkan transaksi harian pertama — analisis akan muncul di sini dan diperbarui setiap ada perubahan.</span></div>';
+      return;
+    }
+    var out = [];
+    var catMap = {};
+    monthEntries().forEach(function(e){ if (e.type === "out") catMap[e.category] = (catMap[e.category] || 0) + e.amount; });
+    var topCat = null, topVal = 0;
+    Object.keys(catMap).forEach(function(k){ if (catMap[k] > topVal){ topVal = catMap[k]; topCat = k; } });
+    var best = days[0], worst = days[0];
+    days.forEach(function(d){ if (d.income > best.income) best = d; if (d.income < worst.income) worst = d; });
+    out.push({ c:"var(--brand)", t:"<strong>Status bulan ini: " + (t.net >= 0 ? "UNTUNG " : "RUGI ") + fmt(t.net) + ".</strong> Pemasukan " + fmt(t.income) + " dikurangi pengeluaran " + fmt(t.expense) + "." });
+    if (topCat) out.push({ c:"var(--red)", t:"Pengeluaran terbesar: <strong>" + esc(topCat) + "</strong> sebesar " + fmt(topVal) + (t.expense ? " (" + (topVal / t.expense * 100).toFixed(1).replace(".", ",") + "% dari semua pengeluaran)" : "") + "." });
+    if (t.income > 0){
+      var hppPct = t.hpp / t.income * 100;
+      out.push({ c: hppPct > 35 ? "var(--red)" : "var(--green)", t:"HPP bahan baku = <strong>" + hppPct.toFixed(1).replace(".", ",") + "% dari pemasukan</strong>. " + (hppPct > 35 ? "Di atas patokan sehat kafe (±30–35%) — cek porsi, harga bahan, dan bahan terbuang." : "Masih di kisaran sehat kafe (±30–35%). Pertahankan kontrol porsinya.") });
+    }
+    out.push({ c:"var(--teal)", t:"Hari terbaik: <strong>" + esc(dayName(best.date)) + "</strong> (" + fmt(best.income) + "). Hari tersepi: <strong>" + esc(dayName(worst.date)) + "</strong> (" + fmt(worst.income) + ") — hari sepi cocok untuk promo." });
+    out.push({ c: (kasAwal() + t.net) >= 0 ? "var(--green)" : "var(--red)", t:"Kas akhir bulan <strong>" + fmt(kasAwal() + t.net) + "</strong> dari kas awal " + fmt(kasAwal()) + ". " + ((kasAwal() + t.net) >= 0 ? "Kas positif — aman untuk operasional awal bulan depan." : "Kas negatif — kurangi pengeluaran non-esensial dan percepat penagihan piutang.") });
+    box.innerHTML = out.map(function(o){ return '<div class="insight"><span class="dot" style="background:' + o.c + '"></span><span>' + o.t + '</span></div>'; }).join("");
+  }
+
+  /* ---------- Render: detail ---------- */
+  function renderDetail(){
+    var wrap = $("detailWrap");
+    var q = ($("searchInput").value || "").toLowerCase(), tf = $("typeFilter").value;
+    var list = monthEntries().filter(function(e){
+      if (tf !== "all" && e.type !== tf) return false;
+      if (q && (e.category + " " + (e.note || "") + " " + e.method).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    if (!list.length){
+      wrap.innerHTML = '<div class="empty"><strong>Tidak ada transaksi yang cocok</strong>Coba ubah filter, atau tambahkan transaksi baru lewat form di atas.</div>';
+      return;
+    }
+    var html = '<table><thead><tr><th>Tanggal</th><th>Kategori &amp; Keterangan</th><th>Metode</th><th class="num">Masuk</th><th class="num">Keluar</th><th></th></tr></thead><tbody>';
+    list.forEach(function(e){
+      html += '<tr><td data-label="Tanggal">' + esc(e.date) + '</td>' +
+        '<td data-label="Kategori"><span class="pill ' + (e.type === "in" ? "in" : "out") + '">' + esc(e.category) + '</span>' + (e.note ? '<br><span style="color:var(--muted)">' + esc(e.note) + '</span>' : "") + '</td>' +
+        '<td data-label="Metode">' + esc(e.method) + '</td>' +
+        '<td class="num pos" data-label="Masuk">' + (e.type === "in" ? fmt(e.amount) : "—") + '</td>' +
+        '<td class="num neg" data-label="Keluar">' + (e.type === "out" ? fmt(e.amount) : "—") + '</td>' +
+        '<td class="plain"><span class="row-actions"><button class="btn small" type="button" data-edit="' + e.id + '">Edit</button><button class="btn small danger" type="button" data-del="' + e.id + '">Hapus</button></span></td></tr>';
+    });
+    wrap.innerHTML = html + '</tbody></table>';
+    wrap.querySelectorAll("[data-edit]").forEach(function(b){ b.addEventListener("click", function(){ startEdit(parseInt(b.getAttribute("data-edit"), 10)); }); });
+    wrap.querySelectorAll("[data-del]").forEach(function(b){ b.addEventListener("click", function(){ removeEntry(parseInt(b.getAttribute("data-del"), 10)); }); });
+  }
+
+  function renderAll(){ renderStats(); renderChart(); renderDaily(); renderMonthly(); renderInsights(); renderDetail(); }
+
+  /* ---------- Form ---------- */
+  function fillCategories(){
+    var cats = formType === "in" ? IN_CATS : OUT_CATS, sel = $("fCategory");
+    sel.innerHTML = cats.map(function(c){ return '<option>' + esc(c) + '</option>'; }).join("");
+  }
+  function setType(t){
+    formType = t;
+    $("segIn").setAttribute("aria-pressed", t === "in" ? "true" : "false");
+    $("segOut").setAttribute("aria-pressed", t === "out" ? "true" : "false");
+    fillCategories();
+  }
+  $("segIn").addEventListener("click", function(){ setType("in"); });
+  $("segOut").addEventListener("click", function(){ setType("out"); });
+
+  $("txForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var date = $("fDate").value, amount = parseFloat($("fAmount").value);
+    if (!date || !(amount > 0)){ toast("Isi tanggal dan jumlah yang benar dulu ya."); return; }
+    var data = { date:date, type:formType, category:$("fCategory").value, method:$("fMethod").value, amount:amount, note:$("fNote").value.trim() };
+    if (editingId !== null){
+      entries = entries.map(function(e){ return e.id === editingId ? Object.assign({}, e, data) : e; });
+      toast("Transaksi diperbarui ✔");
+    } else {
+      data.id = nextId++; entries.push(data);
+      toast("Transaksi tersimpan ✔");
+    }
+    if (monthOf(date) !== selectedMonth()) $("monthInput").value = monthOf(date);
+    resetForm(); renderAll();
+  });
+  function resetForm(){
+    editingId = null;
+    $("submitBtn").textContent = "Simpan transaksi";
+    $("cancelEditBtn").classList.add("hidden");
+    $("fAmount").value = ""; $("fNote").value = "";
+  }
+  $("cancelEditBtn").addEventListener("click", resetForm);
+  function startEdit(id){
+    var e = entries.filter(function(x){ return x.id === id; })[0];
+    if (!e) return;
+    editingId = id; setType(e.type);
+    $("fDate").value = e.date; $("fCategory").value = e.category; $("fMethod").value = e.method;
+    $("fAmount").value = e.amount; $("fNote").value = e.note || "";
+    $("submitBtn").textContent = "Update transaksi";
+    $("cancelEditBtn").classList.remove("hidden");
+    $("hForm").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+  function removeEntry(id){
+    entries = entries.filter(function(e){ return e.id !== id; });
+    if (editingId === id) resetForm();
+    toast("Transaksi dihapus."); renderAll();
+  }
+
+  /* ---------- Controls ---------- */
+  $("monthInput").addEventListener("change", renderAll);
+  $("kasAwalInput").addEventListener("input", renderAll);
+  $("searchInput").addEventListener("input", renderDetail);
+  $("typeFilter").addEventListener("change", renderDetail);
+  $("clearBtn").addEventListener("click", function(){
+    var m = selectedMonth(), before = entries.length;
+    entries = entries.filter(function(e){ return monthOf(e.date) !== m; });
+    toast(before === entries.length ? "Tidak ada data pada bulan ini." : "Data bulan ini dihapus.");
+    resetForm(); renderAll();
+  });
+
+  /* ---------- Sample (contoh dari template, bukan data asli pengguna) ---------- */
+  $("sampleBtn").addEventListener("click", function(){
+    var rows = [
+      ["2026-12-01","in","Dine-in","Tunai",950000,"Penjualan dine-in"], ["2026-12-01","in","Takeaway","QRIS",400000,"Takeaway"],
+      ["2026-12-01","in","Online","GoFood",500000,"Online"], ["2026-12-01","out","Bahan Baku (HPP)","Transfer",620000,"Belanja kopi & susu"],
+      ["2026-12-01","out","Gaji","Transfer",300000,"Upah harian"], ["2026-12-01","out","Operasional","Tunai",200000,"Listrik, gas, air"],
+      ["2026-12-02","in","Dine-in","Tunai",1100000,"Penjualan dine-in"], ["2026-12-02","in","Takeaway","QRIS",450000,"Takeaway"],
+      ["2026-12-02","in","Online","GrabFood",550000,"Online"], ["2026-12-02","out","Bahan Baku (HPP)","Transfer",580000,"Belanja bahan"],
+      ["2026-12-02","out","Gaji","Transfer",300000,"Upah harian"], ["2026-12-02","out","Operasional","Tunai",100000,"Operasional"],
+      ["2026-12-03","in","Dine-in","Tunai",800000,"Penjualan dine-in"], ["2026-12-03","in","Takeaway","QRIS",300000,"Takeaway"],
+      ["2026-12-03","in","Online","ShopeeFood",350000,"Online"], ["2026-12-03","out","Bahan Baku (HPP)","Transfer",540000,"Belanja bahan"],
+      ["2026-12-03","out","Gaji","Transfer",300000,"Upah harian"], ["2026-12-03","out","Operasional","Tunai",210000,"Operasional"]
+    ];
+    entries = entries.filter(function(e){ return monthOf(e.date) !== "2026-12"; });
+    rows.forEach(function(r){ entries.push({ id:nextId++, date:r[0], type:r[1], category:r[2], method:r[3], amount:r[4], note:r[5] }); });
+    $("monthInput").value = "2026-12"; $("kasAwalInput").value = 1500000;
+    toast("Contoh 3 hari dimuat — ini angka contoh, ganti dengan data aslimu."); renderAll();
+  });
+
+  /* ---------- Export / Import ---------- */
+  function download(name, text, type){
+    var blob = new Blob([text], { type:type || "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+  function csvCell(v){ v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  $("csvBtn").addEventListener("click", function(){
+    var list = monthEntries();
+    if (!list.length){ toast("Belum ada data bulan ini untuk diekspor."); return; }
+    var lines = ["tanggal,jenis,kategori,metode,jumlah,keterangan"];
+    list.forEach(function(e){ lines.push([e.date, e.type === "in" ? "pemasukan" : "pengeluaran", e.category, e.method, e.amount, e.note || ""].map(csvCell).join(",")); });
+    download("ayuuurd-laporan-" + selectedMonth() + ".csv", lines.join("\n"), "text/csv;charset=utf-8");
+    toast("CSV terunduh ✔ Simpan file ini sebagai arsip bulan ini.");
+  });
+  $("jsonBtn").addEventListener("click", function(){
+    if (!entries.length){ toast("Belum ada data untuk dicadangkan."); return; }
+    download("ayuuurd-cadangan.json", JSON.stringify({ kasAwal:kasAwal(), entries:entries }, null, 2), "application/json");
+    toast("Cadangan JSON terunduh ✔ Impor lagi file ini kapan pun.");
+  });
+  function parseCSV(text){
+    var rows = [], row = [], cur = "", inQ = false;
+    for (var i = 0; i < text.length; i++){
+      var c = text[i];
+      if (inQ){ if (c === '"'){ if (text[i+1] === '"'){ cur += '"'; i++; } else inQ = false; } else cur += c; }
+      else if (c === '"') inQ = true;
+      else if (c === ","){ row.push(cur); cur = ""; }
+      else if (c === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
+      else if (c !== "\r") cur += c;
+    }
+    if (cur !== "" || row.length){ row.push(cur); rows.push(row); }
+    return rows;
+  }
+  $("importFile").addEventListener("change", function(){
+    var file = this.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var text = String(reader.result), added = 0;
+        if (/^\s*\{/.test(text)){
+          var data = JSON.parse(text);
+          (data.entries || []).forEach(function(e){
+            if (e.date && e.amount > 0){ entries.push({ id:nextId++, date:e.date, type:e.type === "out" ? "out" : "in", category:e.category || "Lainnya", method:e.method || "Tunai", amount:+e.amount, note:e.note || "" }); added++; }
+          });
+          if (typeof data.kasAwal === "number") $("kasAwalInput").value = data.kasAwal;
+        } else {
+          parseCSV(text).forEach(function(r, idx){
+            if (idx === 0 || r.length < 5) return;
+            var amt = parseFloat(String(r[4]).replace(/[^0-9.-]/g, ""));
+            if (/^\d{4}-\d{2}-\d{2}$/.test(r[0]) && amt > 0){
+              entries.push({ id:nextId++, date:r[0], type:/pengeluaran|out/i.test(r[1]) ? "out" : "in", category:r[2] || "Lainnya", method:r[3] || "Tunai", amount:amt, note:r[5] || "" }); added++;
+            }
+          });
+        }
+        if (added && entries.length) $("monthInput").value = monthOf(entries[entries.length - 1].date);
+        toast(added ? added + " transaksi berhasil diimpor ✔" : "Tidak ada baris valid di file itu.");
+        renderAll();
+      } catch(err){ toast("File tidak bisa dibaca. Pakai file ekspor/cadangan dari halaman ini."); }
+      $("importFile").value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- Prompt ---------- */
+  var PROMPT = [
+    "Kamu adalah konsultan keuangan UMKM dan akuntan kafe yang sabar, teliti, dan mudah dimengerti.",
+    "Tugasmu: bantu saya menata keuangan Kafe Ayuuurd dari laporan harian menjadi rekap bulanan yang rapi dan akurat.",
+    "",
+    "== CARA UPDATE BERKALA (WAJIB DIIKUTI) ==",
+    "1. Saya akan mengirim data dengan salah satu awalan ini:",
+    "   • \"UPDATE HARIAN:\" diikuti data 1 hari -> tambahkan ke tabel master, jangan buat laporan dari nol.",
+    "   • \"KOREKSI:\" diikuti tanggal + angka yang benar -> ganti baris tanggal itu, lalu hitung ulang totalnya.",
+    "   • \"REKAP MINGGUAN:\" -> rangkum 7 hari terakhir dari tabel master.",
+    "   • \"REKAP BULANAN:\" diikuti nama bulan -> buat rekapitulasi bulanan penuh dari semua data bulan itu.",
+    "2. Selalu tampilkan TABEL MASTER terbaru setelah setiap update, agar saya bisa memeriksa tidak ada hari yang hilang atau dobel.",
+    "3. Ingat semua data yang sudah saya kirim di percakapan ini. Kalau konteks terputus, minta saya menempel ulang file CSV/JSON ekspor dari website Ayuuurd.",
+    "4. Jangan menebak angka. Data kosong tulis \"Belum ada data\" dan tanyakan ke saya (maksimal 3 pertanyaan).",
+    "",
+    "== FORMAT DATA HARIAN DARI SAYA ==",
+    "Tanggal | Kas awal | Pemasukan: Dine-in, Takeaway, Online, Lainnya | Pengeluaran: Bahan Baku (HPP), Gaji, Operasional, Sewa, Peralatan, Promosi | Metode: Tunai, QRIS, Transfer",
+    "",
+    "== RUMUS (PAKAI PERSIS) ==",
+    "Total Pemasukan = Dine-in + Takeaway + Online + Lainnya",
+    "Total Pengeluaran = HPP + Gaji + Operasional + Sewa + Peralatan + Promosi",
+    "Laba Kotor = Total Pemasukan - HPP | Laba Bersih = Total Pemasukan - Total Pengeluaran",
+    "Kas Akhir = Kas Awal + Total Pemasukan - Total Pengeluaran",
+    "Margin Laba Bersih = (Laba Bersih / Total Pemasukan) x 100%",
+    "Pisahkan HPP dari biaya operasional. Format Rupiah (Rp), bahasa Indonesia sederhana, jelaskan istilah sulit dalam 1 kalimat.",
+    "Beri tanda peringatan bila angka berubah lebih dari 20% dari rata-rata, atau bila HPP melebihi 35% dari pemasukan.",
+    "",
+    "== OUTPUT SETIAP UPDATE ==",
+    "1) Tabel Laporan Harian: Tanggal | Pemasukan | Pengeluaran | HPP | Laba Bersih | Kas Akhir (+ baris TOTAL)",
+    "2) Saat REKAP BULANAN: (a) Ringkasan: total pemasukan, HPP, gaji, operasional, total pengeluaran, laba kotor, laba bersih, margin, rata-rata harian, hari terbaik & terburuk. (b) Per Kategori: Kategori | Anggaran | Realisasi | Selisih | % dari Pemasukan",
+    "3) Analisis singkat maksimal 5 poin + 3 rekomendasi langkah untuk periode berikutnya.",
+    "",
+    "DATA PERTAMA SAYA:",
+    "[tempel data harian di sini, atau lampirkan file CSV/JSON ekspor dari website Ayuuurd]"
+  ].join("\n");
+  $("promptText").textContent = PROMPT;
+  $("copyPromptBtn").addEventListener("click", function(){
+    function done(){ toast("Prompt tersalin ✔ Tempel ke chat AI favoritmu."); }
+    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(PROMPT).then(done, function(){ fallback(); }); }
+    else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea"); ta.value = PROMPT; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand("copy"); done(); } catch(e){ toast("Gagal menyalin — blok teks prompt lalu salin manual."); }
+      ta.remove();
+    }
+  });
+  $("dlPromptBtn").addEventListener("click", function(){ download("prompt-ayuuurd-update-berkala.txt", PROMPT); toast("Prompt terunduh ✔"); });
+
+  /* ---------- Init ---------- */
+  var now = new Date();
+  $("monthInput").value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  $("fDate").value = now.toISOString().slice(0, 10);
+  setType("in");
+  renderAll();
+})();
+</script>
+</body>
+</html>
